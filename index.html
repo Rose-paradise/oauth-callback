@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>OAuth Callback</title>
+    <style>
+        body { font-family: Arial, sans-serif; max-width: 600px; margin: 50px auto; padding: 20px; }
+        .code-box { background: #f5f5f5; padding: 15px; border-radius: 5px; word-break: break-all; margin: 10px 0; }
+        label { font-weight: bold; display: block; margin-top: 15px; }
+    </style>
+</head>
+<body>
+    <h1>QuickBooks OAuth Callback</h1>
+    <div id="result"></div>
+    <script>
+        const params = new URLSearchParams(window.location.search);
+        const code = params.get('code');
+        const realmId = params.get('realmId');
+        const state = params.get('state');
+        const error = params.get('error');
+
+        let html = '';
+        if (error) {
+            html = '<p style="color:red">Error: ' + error + '</p>';
+        } else if (code) {
+            html = '<p style="color:green">Success! Copy these values:</p>';
+            html += '<label>Authorization Code:</label><div class="code-box">' + code + '</div>';
+            html += '<label>Realm ID:</label><div class="code-box">' + (realmId || 'N/A') + '</div>';
+            if (state) html += '<label>State:</label><div class="code-box">' + state + '</div>';
+        } else {
+            html = '<p>Waiting for OAuth redirect...</p>';
+        }
+        document.getElementById('result').innerHTML = html;
+    </script>
+</body>
+</html>
