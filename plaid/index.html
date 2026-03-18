@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Plaid OAuth Callback</title>
+    <style>
+        body { font-family: Arial, sans-serif; max-width: 600px; margin: 50px auto; padding: 20px; text-align: center; }
+    </style>
+    <script src="https://cdn.plaid.com/link/v2/stable/link-initialize.js"></script>
+</head>
+<body>
+    <h2>Plaid OAuth — Completing Link...</h2>
+    <p id="status">Resuming bank connection...</p>
+    <script>
+        // After OAuth redirect, Plaid Link must be re-initialized with the same link_token
+        // to complete the flow. The link_token is passed via the receivedRedirectUri.
+        const handler = Plaid.create({
+            token: null,
+            receivedRedirectUri: window.location.href,
+            onSuccess: function(public_token, metadata) {
+                document.getElementById('status').innerText = 'Success! Sending token to local server...';
+                fetch('http://localhost:8484/exchange?public_token=' + encodeURIComponent(public_token) +
+                      '&institution=' + encodeURIComponent(metadata.institution.name))
+                    .then(function() {
+                        document.getElementById('status').innerText = 'Done! You can close this tab.';
+                    })
+                    .catch(function() {
+                        document.getElementById('status').innerHTML =
+                            'Could not reach local server.<br>Public token: <code>' + public_token + '</code>';
+                    });
+            },
+            onExit: function(err) {
+                if (err) {
+                    document.getElementById('status').innerText = 'Error: ' + (err.display_message || err.error_code);
+                } else {
+                    document.getElementById('status').innerText = 'Cancelled. You can close this tab.';
+                }
+            },
+        });
+        handler.open();
+    </script>
+</body>
+</html>
